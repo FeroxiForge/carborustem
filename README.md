@@ -1,7 +1,7 @@
 # CarboRustem
 Carbon Rust Event Monitor. A lightweight, configurable, non-intrusive event logging Carbon plugin for RustDedicated servers.
 
-CarboRustem monitors and records combat between players, damage to other players' structures, and the placement of locks on another players' unlocked tool cupboards (TCs). It does not alter any game mechanics or attributes, modify server settings, or interfere with gameplay whatsoever. The created logs are for server owners and admins to easily access and review.
+CarboRustem monitors and records combat between players, damage to other players' structures, and the placement of locks on other players' unlocked tool cupboards (TCs) and all wooden, sheet metal, armored, garage, doors. It does not alter any game mechanics or attributes, modify server settings, or interfere with gameplay whatsoever. The created logs are for server owners and admins to easily access and review.
 
 Created by [Feroxi Forge](https://rust.penthux.net), for additional monitoring and logging purposes on public Rust servers, it is now shared with the wider Rust server owner/admin community.
 
@@ -30,6 +30,7 @@ Created by [Feroxi Forge](https://rust.penthux.net), for additional monitoring a
 - Monitoring of player hits, wounds and kills.
 - Monitoring of damage to and destruction of another player's structures.
 - Monitoring of TC destruction and lock placement on another player's TC.
+- Monitoring of lock placement on another player's wooden, sheet metal and armoured doors (single and double), and garage doors.
 - Optional PvP monument filtering.
 - Separate timestamped daily plain-text logs.
 - Manual and scheduled Wipe Event suspension.
@@ -104,6 +105,7 @@ Run `carborustem` without arguments to display the current settings. Use `carbor
 | `structural-destruction` | 0, 1 | 1 | Record destruction of another player's structures, excluding TCs |
 | `tool-cupboard-destruction` | 0, 1 | 1 | Record destruction of another player's TC |
 | `tool-cupboard-lock-placement` | 0, 1 | 1 | Record lock placement on another player's TC |
+| `door-lock-placement` | 0, 1 | 1 | Record lock placement on another player's supported doors |
 | `timezone` | UTC or installed IANA timezone | UTC | Timezone for timestamps, log dates and the wipe calendar |
 | `timezone log` | 0, 1 | 0 | Record changes to the configured timezone |
 | `wipe-event` | 0, 1 | 0 | Manually suspend all event logging |
@@ -150,7 +152,7 @@ The `monument` field in each PvP record indicates the following:
 | `outside_native_bounds` | Filtering enabled. The victim's position was not within any checked native monument bounds. |
 | `unknown` | Filtering enabled, but the native monument list was unavailable. The event was retained. |
 
-Monument filtering does not affect structural damage, structural destruction, TC destruction or TC lock placement. The individual PvP switches, master switch and Wipe Event settings still apply in both filtering modes.
+Monument filtering does not affect structural damage, structural destruction, TC destruction, TC lock placement or door lock placement. The individual PvP switches, master switch and Wipe Event settings still apply in both filtering modes.
 
 ## Event Monitoring
 
@@ -161,8 +163,9 @@ Only events with direct human-player attribution are recorded. NPCs, animals, mi
 - **Structural damage and destruction:** another player's building blocks, doors, TCs and supported window bars, window glass, embrasures, shutters, ladder hatches, cell walls and fence frames. General deployables and entities without a valid Steam player owner are excluded. Damage to your own property is not recorded.
 - **TC destruction:** destruction of another player's TC, including the observed lock type, lock state and attacker authorisation. TC damage is recorded in the structural damage log; TC destruction has its own log.
 - **TC lock placement:** successful placement of a key lock or code lock on another player's TC. Later lock removal, unlocking and code changes are not monitored. No lock codes or keys are recorded.
+- **Door lock placement:** successful placement of a key lock or code lock on another player's wooden, sheet metal or armoured single or double door, or garage door. Locks placed on your own doors, boxes, other containers, gates and hatches are not recorded. Later lock removal, unlocking and code changes are not monitored. No lock codes or keys are recorded.
 
-An authorised player damaging another player's property or fitting a lock to another player's TC is still recorded. Ownership refers to the entity's game-reported `OwnerID`, not whether the attacker is authorised.
+An authorised player damaging another player's property or fitting a lock to another player's TC or supported door is still recorded. Ownership refers to the entity's game-reported `OwnerID`, not whether the attacker is authorised.
 
 Damage from explosives, ammunition, melee and other sources is recorded when it affects another player or another player's eligible structures. Explosive launches, throws and gunfire alone are not recorded. Decay and destruction without direct human-player attribution are excluded.
 
@@ -252,6 +255,7 @@ structural-damage-YYYY-MM-DD.log
 structural-destruction-YYYY-MM-DD.log
 tool-cupboard-destruction-YYYY-MM-DD.log
 tool-cupboard-lock-placement-YYYY-MM-DD.log
+door-lock-placement-YYYY-MM-DD.log
 timezone-changes-YYYY-MM-DD.log
 ```
 
@@ -270,6 +274,8 @@ PvP records include both players' names, Steam IDs and positions, the victim's m
 `damage_reported` is the damage reported by Rust at the hook, not necessarily the final loss of health. Weapon, projectile and damage information depend on what the game exposes. Positions reflect the event, not necessarily the original firing or explosive placement positions. Deaths and damage for which the game supplies no direct human attacker may be absent; no attacker is inferred from earlier events.
 
 For TC destruction, `locked=1` means a lock was observed in the locked state, and `locked=0` means it was observed in the unlocked state. If no lock is observed when the destruction hook runs, the record contains `lock_type=none_observed locked=unknown`. This does not prove the TC was unlocked beforehand.
+
+Door lock placement records include the player and owner IDs, player name, door prefab, position, map grid and lock type. `player_tc_authorised` is `1` if the player is authorised on the TC reported by Rust for the door, `0` if not authorised, or `unknown` if no TC is reported.
 
 The plug-in buffers records and flushes them after five seconds, sooner if the buffer reaches 256 records or 65,536 characters. It also flushes on configuration changes, server saves and plug-in unload. A crash or failed disk write can result in lost records. Write failures are reported to the server console.
 

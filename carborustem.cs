@@ -14,12 +14,13 @@
 // 2026-12-28 - v0.4.3 - FF : monument filtering alpha test
 // 2026-12-28 - v0.4.3 - Iana : code fixes in beta testing
 // 2026-12-29 - v1.4.3 - FF : release version
+// 2026-12-29 - v1.4.5 - FF : door lock placement monitoring
 //
 // CarboRustem is a silent backend monitoring and logging tool that 
 // records player combat, damage to other player protected property,
-// and non-owned TC lock placement, without modifying server settings or
-// affecting gameplay. It's a Carbon plug-in for RustDedicated servers
-// written in C#.
+// and lock placement on other players' TCs and doors, without modifying
+// server settings or affecting gameplay. It's a Carbon plug-in for
+// RustDedicated servers written in C#.
 //
 // ###
 //
@@ -63,7 +64,7 @@ using UnityEngine;
 
 namespace Carbon.Plugins
 {
-    [Info("CarboRustem", "FeroxiForge", "1.4.3")]
+    [Info("CarboRustem", "FeroxiForge", "1.4.5")]
     [Description("Carbon Rust Event Monitor - RustDedicated server plug-in")]
     public class CarboRustem : CarbonPlugin
     {
@@ -112,6 +113,7 @@ namespace Carbon.Plugins
             public int LogStructuralDestruction = 1;
             public int LogToolCupboardDestruction = 1;
             public int LogToolCupboardLockPlacement = 1;
+            public int LogDoorLockPlacement = 1;
             public string TimeZone = "UTC";
             public int TimeZoneLog = 0;
             public int WipeEvent = 0;
@@ -285,6 +287,7 @@ namespace Carbon.Plugins
                 !IsSwitch(value.LogStructuralDestruction) ||
                 !IsSwitch(value.LogToolCupboardDestruction) ||
                 !IsSwitch(value.LogToolCupboardLockPlacement) ||
+                !IsSwitch(value.LogDoorLockPlacement) ||
                 !IsSwitch(value.TimeZoneLog) ||
                 !IsSwitch(value.WipeEvent) ||
                 !IsSwitch(value.WipeEventSchedule) ||
@@ -426,6 +429,7 @@ namespace Carbon.Plugins
                 case "structural-destruction": value.LogStructuralDestruction = ReadSwitch(input); break;
                 case "tool-cupboard-destruction": value.LogToolCupboardDestruction = ReadSwitch(input); break;
                 case "tool-cupboard-lock-placement": value.LogToolCupboardLockPlacement = ReadSwitch(input); break;
+                case "door-lock-placement": value.LogDoorLockPlacement = ReadSwitch(input); break;
                 case "timezone": value.TimeZone = input; break;
                 case "wipe-event": value.WipeEvent = ReadSwitch(input); break;
                 case "wipe-event-auto": value.WipeEventSchedule = ReadSwitch(input); break;
@@ -446,7 +450,7 @@ namespace Carbon.Plugins
         {
             return string.Join("\n", new[]
             {
-                "carborustem 1.4.3",
+                "carborustem 1.4.5",
                 "master = " + settings.Master,
                 "player-hits = " + settings.LogPlayerHits,
                 "player-wounds = " + settings.LogPlayerWounds,
@@ -456,6 +460,7 @@ namespace Carbon.Plugins
                 "structural-destruction = " + settings.LogStructuralDestruction,
                 "tool-cupboard-destruction = " + settings.LogToolCupboardDestruction,
                 "tool-cupboard-lock-placement = " + settings.LogToolCupboardLockPlacement,
+                "door-lock-placement = " + settings.LogDoorLockPlacement,
                 "timezone = " + settings.TimeZone,
                 "timezone log = " + settings.TimeZoneLog,
                 "wipe-event = " + settings.WipeEvent,
@@ -503,7 +508,7 @@ namespace Carbon.Plugins
                 (settings.LogPlayerKills == 1 || settings.LogStructuralDestruction == 1 ||
                  settings.LogToolCupboardDestruction == 1));
             SetHook(nameof(OnItemDeployed), ref lockPlacementHook, enabled &&
-                settings.LogToolCupboardLockPlacement == 1);
+                (settings.LogToolCupboardLockPlacement == 1 || settings.LogDoorLockPlacement == 1));
         }
 
         private void SetHook(string name, ref bool subscribed, bool required)
@@ -645,7 +650,7 @@ namespace Carbon.Plugins
         {
             "player-hits", "player-wounds", "player-kills", "structural-damage",
             "structural-destruction", "tool-cupboard-destruction",
-            "tool-cupboard-lock-placement", "timezone-changes"
+            "tool-cupboard-lock-placement", "door-lock-placement", "timezone-changes"
         };
 
         private const string ArchivePrefix = "carborustem-";
@@ -925,20 +930,51 @@ namespace Carbon.Plugins
                 RecordStructureEvent("structural-destruction", "DESTROY", entity, info);
         }
 
+        // Only the standard single, double and garage doors are monitored.
+        private static bool IsMonitoredDoor(Door door)
+        {
+            switch (door.ShortPrefabName)
+            {
+                case "door.hinged.wood":
+                case "door.hinged.metal":
+                case "door.hinged.toptier":
+                case "door.double.hinged.wood":
+                case "door.double.hinged.metal":
+                case "door.double.hinged.toptier":
+                case "wall.frame.garagedoor":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         // Slot deployment is observed after Rust has deployed the item.
         private void OnItemDeployed(Deployer deployer, BaseEntity target, BaseEntity deployed)
         {
-            if (!MonitoringEnabled || settings.LogToolCupboardLockPlacement != 1 ||
-                deployer == null)
+            if (!MonitoringEnabled || deployer == null || target == null || deployed == null ||
+                !(deployed is KeyLock || deployed is CodeLock))
                 return;
 
             BuildingPrivlidge cupboard = target as BuildingPrivlidge;
-            if (cupboard == null || deployed == null ||
-                !(deployed is KeyLock || deployed is CodeLock) ||
-                cupboard.GetSlot(BaseEntity.Slot.Lock) != deployed)
+            Door door = target as Door;
+            string category;
+            if (cupboard != null)
+            {
+                if (settings.LogToolCupboardLockPlacement != 1)
+                    return;
+                category = "tool-cupboard-lock-placement";
+            }
+            else
+            {
+                if (settings.LogDoorLockPlacement != 1 || door == null || !IsMonitoredDoor(door))
+                    return;
+                category = "door-lock-placement";
+            }
+
+            if (target.GetSlot(BaseEntity.Slot.Lock) != deployed)
                 return;
 
-            ulong owner = cupboard.OwnerID;
+            ulong owner = target.OwnerID;
             if (!IsSteamPlayerId(owner))
                 return;
 
@@ -947,18 +983,19 @@ namespace Carbon.Plugins
                 return;
 
             DateTime utc = DateTime.UtcNow;
-            Vector3 position = cupboard.transform.position;
+            Vector3 position = target.transform.position;
+            BuildingPrivlidge privilege = cupboard != null ? cupboard : door.GetBuildingPrivilege();
             string record = "LOCK_PLACEMENT" +
                 " player=" + Quote(player.displayName) +
                 " player_id=" + ((ulong)player.userID).ToString(Invariant) +
                 " owner_id=" + owner.ToString(Invariant) +
-                " entity=" + Quote(cupboard.ShortPrefabName) +
+                " entity=" + Quote(target.ShortPrefabName) +
                 " entity_pos=" + Position(position) +
                 " grid=" + Quote(MapHelper.GridToString(MapHelper.PositionToGrid(position))) +
                 " lock_type=" + Quote(deployed.ShortPrefabName) +
-                " player_tc_authorised=" + (cupboard.IsAuthed(player) ? "1" : "0");
+                " player_tc_authorised=" + (privilege == null ? "unknown" : (privilege.IsAuthed(player) ? "1" : "0"));
 
-            QueueRecord("tool-cupboard-lock-placement", utc, record);
+            QueueRecord(category, utc, record);
         }
 
         // Steam public individual account IDs, excluding the zero account ID.
