@@ -23,6 +23,7 @@ Created by [Feroxi Forge](https://rust.penthux.net), for additional monitoring a
 - [Log Files](#log-files)
 - [Archiving and Retention](#archiving-and-retention)
 - [Troubleshooting](#troubleshooting)
+- [ChangeLog]{#changelog}
 - [Licence](#licence)
 
 ## Features
@@ -327,6 +328,12 @@ Windows users may use tools such as [7-Zip](https://www.7-zip.org/) for viewing 
 | An archive is not created | Check `master`, `archiving` and the `archive-closed-before` date in the status output. Only logs dated before that cutoff are eligible. Check the server console for archive errors. |
 
 When reporting a CarboRustem issue, include the plug-in version, relevant settings and any error messages from the server console.
+
+## ChangeLog
+
+The main purpose of the ChangeLog is to provide a curated, transparent chronological record of notable updates and revisions to CarboRustem.
+
+[ChangeLog](CHANGELOG.md)
 
 ## Licence
 
