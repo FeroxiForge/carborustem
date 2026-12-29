@@ -1,9 +1,9 @@
 # CarboRustem
 Carbon Rust Event Monitor. A lightweight, configurable, non-intrusive event logging Carbon plugin for RustDedicated servers.
 
-CarboRustem records combat between players, damage to other players' structures and the placement of locks on other players' tool cupboards (TCs). It does not enforce server rules, modify server settings or interfere with gameplay. The logs are for server owners to use as they see fit.
+CarboRustem monitors and records combat between players, damage to other players' structures, and the placement of locks on another players' unlocked tool cupboard (TC). It does not alter any game mechanics or attributes, modify server settings, or interfere with gameplay whatsoever. The created logs are for server owners and admin to easily access and review.
 
-Designed specifically for [Feroxi Forge](https://rust.penthux.net), for additional monitoring and logging purposes, it is now shared with the wider Rust server owners community.
+Created by [Feroxi Forge](https://rust.penthux.net), for additional monitoring and logging purposes on public Rust servers, it is now shared with the wider Rust server owner/admin community.
 
 *Note: [Rust](https://rust.facepunch.com/) is a hardcore multiplayer survival game by [Facepunch Studios](https://facepunch.com/). **NOT** to be confused with the Rust programming language.*
 
@@ -89,7 +89,7 @@ carborustem
 
 ## Configuration
 
-Configuration is stored in `carbon/configs/CarboRustem.json`. The `carborustem` command is available to server owners (auth level 2) via the F1 console, server console and RCON.
+Configuration is stored in `carbon/configs/CarboRustem.json`. The `carborustem` command is available to server owners and admins (auth level 2) via the F1 console, server console and RCON.
 
 Run `carborustem` without arguments to display the current settings. Use `carborustem <setting> <value>` to change a setting. All on/off settings accept **1 (enabled)** or **0 (disabled)**. Setting names and timezone identifiers are case-insensitive. Valid changes take effect immediately and are saved to the configuration file. Invalid values are rejected. If editing the JSON file manually, reload the plug-in to apply the changes.
 
