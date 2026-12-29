@@ -23,7 +23,7 @@ Created by [Feroxi Forge](https://rust.penthux.net), for additional monitoring a
 - [Log Files](#log-files)
 - [Archiving and Retention](#archiving-and-retention)
 - [Troubleshooting](#troubleshooting)
-- [ChangeLog]{#changelog}
+- [ChangeLog](#changelog)
 - [Licence](#licence)
 
 ## Features
