@@ -333,7 +333,7 @@ When reporting a CarboRustem issue, include the plug-in version, relevant settin
 
 The main purpose of the ChangeLog is to provide a curated, transparent chronological record of notable updates and revisions to CarboRustem.
 
-[ChangeLog](CHANGELOG.md)
+[ChangeLog](CHANGELOG)
 
 ## Licence
 
