@@ -13,6 +13,7 @@ Designed specifically for [Feroxi Forge](https://rust.penthux.net), for addition
 - [Files](#files)
 - [Requirements](#requirements)
 - [Directory Layout](#directory-layout)
+- [Download](#download)
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Monument Filtering](#monument-filtering)
@@ -64,6 +65,15 @@ carborustem-logs/
 ```
 
 The plug-in is installed in `carbon/plugins/` and its configuration file is created in `carbon/configs/`.
+
+## Download
+
+Download the files in this repository:
+
+```bash
+git clone https://github.com/FeroxiForge/carborustem.git
+```
+
 
 ## Installation
 
