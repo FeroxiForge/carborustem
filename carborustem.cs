@@ -12,6 +12,7 @@
 // 2026-12-28 - v0.2.1 - FF : phase 2 alpha test
 // 2026-12-28 - v0.3.2 - FF : phase 3 alpha test
 // 2026-12-28 - v0.4.3 - FF : monument filtering alpha test
+// 2026-12-28 - v0.4.3 - Iana : code fixes in beta testing
 // 2026-12-29 - v1.4.3 - FF : release version
 //
 // CarboRustem is a silent backend monitoring and logging tool that 
@@ -1228,3 +1229,4 @@ namespace Carbon.Plugins
 }
 
 // # F3F0 
+// # 14N4<3:\*
