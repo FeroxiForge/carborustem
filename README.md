@@ -334,7 +334,7 @@ cp carborustem.cs /path-ro/carbon/plugins/carborustem.cs
 ```
 *Or use your preferred SFTP client to do this.*
 
-- on Linux command line using [RustACS](https://github.com/FeroxiForge/rustacs):
+- On Linux command line using [RustACS](https://github.com/FeroxiForge/rustacs):
 
 ```bash
 ~$ sudo rm /path-to/carbon/configs/CarboRustem.json
@@ -342,7 +342,7 @@ cp carborustem.cs /path-ro/carbon/plugins/carborustem.cs
 ~$ rustacs carbotustem
 ```
 
-- in Rust F1 Console interface:
+- In Rust F1 Console interface:
 
 ```text
  c.delete "configs/CarboRustem.json"
