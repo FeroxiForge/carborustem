@@ -28,7 +28,7 @@ Created by [Feroxi Forge](https://rust.penthux.net), for additional monitoring a
 
 ## Features
 
-- Monitoring of player hits, wounds and kills.
+- Monitoring of player hits, downed players and kills.
 - Monitoring of damage to and destruction of another player's structures.
 - Monitoring of TC destruction and lock placement on another player's TC.
 - Monitoring of lock placement on another player's wooden, sheet metal and armoured doors (single and double), and garage doors.
@@ -99,7 +99,7 @@ Run `carborustem` without arguments to display the current settings. Use `carbor
 | --- | --- | --- | --- |
 | `master` | 0, 1 | 1 | Enable event monitoring and archive maintenance |
 | `player-hits` | 0, 1 | 1 | Record player-on-player damage |
-| `player-wounds` | 0, 1 | 1 | Record player-on-player wounds |
+| `player-downed` | 0, 1 | 1 | Record players downed by another player |
 | `player-kills` | 0, 1 | 1 | Record player-on-player kills |
 | `monument-filter` | 0, 1 | 0 | Exclude PvP events within native monument bounds |
 | `structural-damage` | 0, 1 | 1 | Record damage to another player's structures |
@@ -119,11 +119,13 @@ Run `carborustem` without arguments to display the current settings. Use `carbor
 | `archiving` | 0, 1 | 1 | Enable log archiving and archive retention |
 | `archive-retention` | 0 to 2147483647 days | 0 | Delete archives of this age or older (0 disables deletion) |
 
+From v1.4.8, use `player-downed` instead of `player-wounds`. The JSON configuration key `LogPlayerWounds` remains unchanged.
+
 The master switch does not change the individual settings. Re-enabling it restores monitoring according to those settings and the effective Wipe Event state.
 
 ## Monument Filtering
 
-Monument filtering applies to player hits, wounds and kills. It uses the **victim's position**, not the attacker's position.
+Monument filtering applies to player hits, downed players and kills. It uses the **victim's position**, not the attacker's position.
 
 ```text
 carborustem monument-filter 0
@@ -160,7 +162,8 @@ Monument filtering does not affect structural damage, structural destruction, TC
 Only events with direct human-player attribution are recorded. NPCs, animals, missed shots and self-inflicted damage are excluded. The plug-in records the following events when their respective switches are enabled:
 
 - **Player hits:** positive damage reported by Rust against another human player.
-- **Player wounds and kills:** wounds and deaths attributed to another human player by Rust. A kill may have corresponding hit and wound records.
+- **Player downed:** a player entering Rust's wounded state as a result of damage attributed to another human player. The event is recorded as `DOWNED`.
+- **Player kills:** deaths attributed to another human player by Rust. A kill may have corresponding hit and downed records.
 - **Structural damage and destruction:** another player's building blocks, doors, TCs and supported window bars, window glass, embrasures, shutters, ladder hatches, cell walls and fence frames. General deployables and entities without a valid Steam player owner are excluded. Damage to your own property is not recorded.
 - **TC destruction:** destruction of another player's TC, including the observed lock type, lock state and attacker authorisation. TC damage is recorded in the structural damage log; TC destruction has its own log.
 - **TC lock placement:** successful placement of a key lock or code lock on another player's TC. Later lock removal, unlocking and code changes are not monitored. No lock codes or keys are recorded.
@@ -250,7 +253,7 @@ Log files are stored in `carbon/carborustem-logs/`:
 
 ```text
 player-hits-YYYY-MM-DD.log
-player-wounds-YYYY-MM-DD.log
+player-downed-YYYY-MM-DD.log
 player-kills-YYYY-MM-DD.log
 structural-damage-YYYY-MM-DD.log
 structural-destruction-YYYY-MM-DD.log
@@ -290,6 +293,8 @@ carborustem archive-retention 0
 ```
 
 At the wipe deadline, daily logs dated strictly before the wipe date become eligible for archiving. The log for the wipe date itself remains in place until a later wipe cutoff.
+
+Existing `player-wounds-YYYY-MM-DD.log` files from previous versions remain eligible for archiving.
 
 An ordinary server restart does not cause logs to be archived. On startup, CarboRustem recalculates the wipe schedule, archives any outstanding eligible logs if `master 1` and `archiving 1` are set and continues logging according to the saved settings. Active logs are retained. Outstanding archives are also checked at daily maintenance boundaries.
 
