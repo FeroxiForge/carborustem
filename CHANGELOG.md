@@ -2,6 +2,14 @@
 
 Carbon Rust Event Monitor. Development history and release changes.
 
+## v1.4.8 - 2026-12-30
+
+- Re-named `player-wounds` to `player-downed` in the console command, status output and log filename to distinguish downed players from players receiving damage.
+- Changed the event label from `WOUND` to `DOWNED`.
+- Renamed the JSON configuration parameter LogPlayerWounds to LogPlayerDowned.
+- The console status now uses the version declared in the plugin Info attribute, removing the need to update the version number in two places.
+- Updated the README to reflect these changes.
+
 ## v1.4.5 - 2026-12-29
 
 - Added monitoring of key lock and code lock placement on another player's wooden, sheet metal and armoured doors (single and double), and garage doors.
