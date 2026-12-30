@@ -325,7 +325,16 @@ Windows users may use tools such as [7-Zip](https://www.7-zip.org/) for viewing 
 
 CarboRustem v1.4.8 uses different JSON configuration parameters than previous versions. So the JSON file needs to be deleted or edited first.
 
-How to upgrade from CarboRustem v1.4.5 to v1.4.8 on Linux command line using [RustACS](https://github.com/FeroxiForge/rustacs):
+How to upgrade from CarboRustem v1.4.5 to v1.4.8 
+
+- Copy the carborustem.cs v1.4.8 file to ther Carbon plugin directory:
+
+```bash
+cp carborustem.cs /path-ro/carbon/plugins/carborustem.cs
+```
+*Or use your preferred SFTP client to do this.*
+
+- on Linux command line using [RustACS](https://github.com/FeroxiForge/rustacs):
 
 ```bash
 ~$ sudo rm /path-to/carbon/configs/CarboRustem.json
@@ -333,7 +342,7 @@ How to upgrade from CarboRustem v1.4.5 to v1.4.8 on Linux command line using [Ru
 ~$ rustacs carbotustem
 ```
 
-How to upgrade from CarboRustem v1.4.5 to v1.4.8 in Rust F1 Console interface:
+- in Rust F1 Console interface:
 
 ```text
  c.delete "configs/CarboRustem.json"
