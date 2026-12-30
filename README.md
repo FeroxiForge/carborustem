@@ -321,9 +321,9 @@ Windows users may use tools such as [7-Zip](https://www.7-zip.org/) for viewing 
 
 ## Troubleshooting
 
-### Upgrading To Carborustom v1.4.8
+### Upgrading To CarboRustem v1.4.8
 
-CarboRustem v1.4.8 uses different JSON entries than previous versions. So the JSON file needs to be deleted or edited first.
+CarboRustem v1.4.8 uses different JSON configuration parameters than previous versions. So the JSON file needs to be deleted or edited first.
 
 How to upgrade from CarboRustem v1.4.5 to v1.4.8 on Linux command line using [RustACS](https://github.com/FeroxiForge/rustacs):
 
@@ -336,9 +336,9 @@ How to upgrade from CarboRustem v1.4.5 to v1.4.8 on Linux command line using [Ru
 How to upgrade from CarboRustem v1.4.5 to v1.4.8 in Rust F1 Console interface:
 
 ```text
-    c.delete "configs/CarboRustem.json"
-    c.reload carborustem
-    carbotustem
+ c.delete "configs/CarboRustem.json"
+ c.reload carborustem
+ carbotustem
 ```
 
 ### Errors and Issues
