@@ -7,14 +7,15 @@
 //
 // Project URL: https://github.com/FeroxiForge/carborustem
 //
-// 2026-12-27 - v0.0.1 - FF : proof of concept
-// 2026-12-28 - v0.1.0 - FF : phase 1 alpha test
-// 2026-12-28 - v0.2.1 - FF : phase 2 alpha test
-// 2026-12-28 - v0.3.2 - FF : phase 3 alpha test
-// 2026-12-28 - v0.4.3 - FF : monument filtering alpha test
+// 2026-12-27 - v0.0.1 - F3F0 : proof of concept
+// 2026-12-28 - v0.1.0 - F3F0 : phase 1 alpha test
+// 2026-12-28 - v0.2.1 - F3F0 : phase 2 alpha test
+// 2026-12-28 - v0.3.2 - F3F0 : phase 3 alpha test
+// 2026-12-28 - v0.4.3 - F3F0 : monument filtering alpha test
 // 2026-12-28 - v0.4.3 - Iana : code fixes in beta testing
-// 2026-12-29 - v1.4.3 - FF : release version
-// 2026-12-29 - v1.4.5 - FF : door lock placement monitoring
+// 2026-12-29 - v1.4.3 - F3F0 : release version
+// 2026-12-29 - v1.4.5 - F3F0 : door lock placement monitoring
+// 2026-12-30 - v1.4.8 - Iana : changed player-wounds to player-downed
 //
 // CarboRustem is a silent backend monitoring and logging tool that 
 // records player combat, damage to other player protected property,
@@ -64,7 +65,7 @@ using UnityEngine;
 
 namespace Carbon.Plugins
 {
-    [Info("CarboRustem", "FeroxiForge", "1.4.5")]
+    [Info("CarboRustem", "FeroxiForge", "1.4.8")]
     [Description("Carbon Rust Event Monitor - RustDedicated server plug-in")]
     public class CarboRustem : CarbonPlugin
     {
@@ -90,7 +91,7 @@ namespace Carbon.Plugins
         private int pendingChars;
         private Timer flushTimer;
         private bool damageHook;
-        private bool woundHook;
+        private bool downedHook;
         private bool deathHook;
         private bool lockPlacementHook;
         private Timer automationTimer;
@@ -106,7 +107,7 @@ namespace Carbon.Plugins
         {
             public int Master = 1;
             public int LogPlayerHits = 1;
-            public int LogPlayerWounds = 1;
+            public int LogPlayerDowned = 1;
             public int LogPlayerKills = 1;
             public int MonumentFilter = 0;
             public int LogStructuralDamage = 1;
@@ -280,7 +281,7 @@ namespace Carbon.Plugins
 
             if (!IsSwitch(value.Master) ||
                 !IsSwitch(value.LogPlayerHits) ||
-                !IsSwitch(value.LogPlayerWounds) ||
+                !IsSwitch(value.LogPlayerDowned) ||
                 !IsSwitch(value.LogPlayerKills) ||
                 !IsSwitch(value.MonumentFilter) ||
                 !IsSwitch(value.LogStructuralDamage) ||
@@ -422,7 +423,7 @@ namespace Carbon.Plugins
             {
                 case "master": value.Master = ReadSwitch(input); break;
                 case "player-hits": value.LogPlayerHits = ReadSwitch(input); break;
-                case "player-wounds": value.LogPlayerWounds = ReadSwitch(input); break;
+                case "player-downed": value.LogPlayerDowned = ReadSwitch(input); break;
                 case "player-kills": value.LogPlayerKills = ReadSwitch(input); break;
                 case "monument-filter": value.MonumentFilter = ReadSwitch(input); break;
                 case "structural-damage": value.LogStructuralDamage = ReadSwitch(input); break;
@@ -450,10 +451,10 @@ namespace Carbon.Plugins
         {
             return string.Join("\n", new[]
             {
-                "carborustem 1.4.5",
+                "carborustem " + Version.ToString(),
                 "master = " + settings.Master,
                 "player-hits = " + settings.LogPlayerHits,
-                "player-wounds = " + settings.LogPlayerWounds,
+                "player-downed = " + settings.LogPlayerDowned,
                 "player-kills = " + settings.LogPlayerKills,
                 "monument-filter = " + settings.MonumentFilter,
                 "structural-damage = " + settings.LogStructuralDamage,
@@ -473,7 +474,7 @@ namespace Carbon.Plugins
                 "wipe-anchor = " + (string.IsNullOrEmpty(settings.WipeAnchor) ? "(not set)" : settings.WipeAnchor),
                 "archiving = " + settings.Archiving,
                 "archive-retention = " + settings.ArchiveRetentionDays,
-                "event-monitoring = " + (damageHook || woundHook || deathHook || lockPlacementHook ? "active" : "suspended"),
+                "event-monitoring = " + (damageHook || downedHook || deathHook || lockPlacementHook ? "active" : "suspended"),
                 "next-wipe = " + ScheduleTime(nextWipeDeadlineUtc),
                 "scheduled-wipe-event-start = " + ScheduleTime(scheduledWipeStartUtc),
                 "archive-closed-before = " + (settings.Archiving == 1 && archiveCutoff.HasValue
@@ -502,8 +503,8 @@ namespace Carbon.Plugins
             bool enabled = MonitoringEnabled;
             SetHook(nameof(OnEntityTakeDamage), ref damageHook, enabled &&
                 (settings.LogPlayerHits == 1 || settings.LogStructuralDamage == 1));
-            SetHook(nameof(OnPlayerWound), ref woundHook, enabled &&
-                settings.LogPlayerWounds == 1);
+            SetHook(nameof(OnPlayerWound), ref downedHook, enabled &&
+                settings.LogPlayerDowned == 1);
             SetHook(nameof(OnEntityDeath), ref deathHook, enabled &&
                 (settings.LogPlayerKills == 1 || settings.LogStructuralDestruction == 1 ||
                  settings.LogToolCupboardDestruction == 1));
@@ -648,7 +649,7 @@ namespace Carbon.Plugins
 
         private static readonly string[] LogCategories =
         {
-            "player-hits", "player-wounds", "player-kills", "structural-damage",
+            "player-hits", "player-downed", "player-kills", "structural-damage",
             "structural-destruction", "tool-cupboard-destruction",
             "tool-cupboard-lock-placement", "door-lock-placement", "timezone-changes"
         };
@@ -900,8 +901,8 @@ namespace Carbon.Plugins
 
         private void OnPlayerWound(BasePlayer player, HitInfo info)
         {
-            if (MonitoringEnabled && settings.LogPlayerWounds == 1 && info != null)
-                RecordPlayerEvent("player-wounds", "WOUND", player, info);
+            if (MonitoringEnabled && settings.LogPlayerDowned == 1 && info != null)
+                RecordPlayerEvent("player-downed", "DOWNED", player, info);
         }
 
         // One death hook for both player deaths and structure destruction.
