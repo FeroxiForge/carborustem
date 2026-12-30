@@ -330,7 +330,7 @@ How to upgrade from CarboRustem v1.4.5 to v1.4.8
 - Copy the carborustem.cs v1.4.8 file to ther Carbon plugin directory:
 
 ```bash
-cp carborustem.cs /path-ro/carbon/plugins/carborustem.cs
+cp carborustem.cs /path-to/carbon/plugins/carborustem.cs
 ```
 *Or use your preferred SFTP client to do this.*
 
