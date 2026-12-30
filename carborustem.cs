@@ -2,8 +2,8 @@
 // 
 // Reference: System.IO.Compression
 //
-// Feroxi Forge plug-in with event monitoring, scheduled Wipe Events, 
-// and verified compressed log archives.
+// Feroxi Forge plugin with event monitoring and logging, scheduled Wipe 
+// Events, and verified compressed log archives.
 //
 // Project URL: https://github.com/FeroxiForge/carborustem
 //
@@ -12,7 +12,7 @@
 // 2026-12-28 - v0.2.1 - F3F0 : phase 2 alpha test
 // 2026-12-28 - v0.3.2 - F3F0 : phase 3 alpha test
 // 2026-12-28 - v0.4.3 - F3F0 : monument filtering alpha test
-// 2026-12-28 - v0.4.3 - Iana : code fixes in beta testing
+// 2026-12-29 - v0.4.3 - Iana : code fixes in beta testing
 // 2026-12-29 - v1.4.3 - F3F0 : release version
 // 2026-12-29 - v1.4.5 - F3F0 : door lock placement monitoring
 // 2026-12-30 - v1.4.8 - Iana : changed player-wounds to player-downed
@@ -20,7 +20,7 @@
 // CarboRustem is a silent backend monitoring and logging tool that 
 // records player combat, damage to other player protected property,
 // and lock placement on other players' TCs and doors, without modifying
-// server settings or affecting gameplay. It's a Carbon plug-in for
+// server settings or affecting gameplay. It's a Carbon plugin for
 // RustDedicated servers written in C#.
 //
 // ###
