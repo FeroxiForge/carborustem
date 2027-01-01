@@ -1,6 +1,6 @@
 # CarboRustem Changelog
 
-Carbon Rust Event Monitor. Development history and release changes.
+Rust Carbon Event Monitor. Development history and release changes.
 
 ## v1.4.8 - 2026-12-30
 

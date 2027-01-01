@@ -1,5 +1,5 @@
 # CarboRustem
-Carbon Rust Event Monitor. A lightweight, configurable, non-intrusive event logging Carbon plugin for RustDedicated servers.
+Rust Carbon Event Monitor. A lightweight, configurable, non-intrusive event logging Carbon plugin for RustDedicated servers.
 
 CarboRustem monitors and records combat between players, damage to other players' structures, and the placement of locks on other players' unlocked tool cupboards (TCs) and all wooden, sheet metal, armored, garage, doors. It does not alter any game mechanics or attributes, modify server settings, or interfere with gameplay whatsoever. The created logs are for server owners and admins to easily access and review.
 

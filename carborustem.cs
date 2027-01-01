@@ -1,4 +1,4 @@
-// CarboRustem - Carbon Rust Event Monitor
+// CarboRustem - Rust Carbon Event Monitor
 // 
 // Reference: System.IO.Compression
 //
@@ -66,7 +66,7 @@ using UnityEngine;
 namespace Carbon.Plugins
 {
     [Info("CarboRustem", "FeroxiForge", "1.4.8")]
-    [Description("Carbon Rust Event Monitor - RustDedicated server plug-in")]
+    [Description("Rust Carbon Event Monitor - RustDedicated server plug-in")]
     public class CarboRustem : CarbonPlugin
     {
         private const string LogDirectoryName = "carborustem-logs";
@@ -203,7 +203,7 @@ namespace Carbon.Plugins
                 Directory.CreateDirectory(logDirectory);
                 Directory.CreateDirectory(Path.Combine(logDirectory, ArchiveDirectoryName));
 
-                Puts("Carbon Rust Event Monitor initialised.");
+                Puts("Rust Carbon Event Monitor initialised.");
             }
             catch (Exception exception)
             {
